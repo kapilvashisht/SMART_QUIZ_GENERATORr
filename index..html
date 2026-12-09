@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizCraft — Smart Quiz Generator</title>
+<style>
+:root{--purple:#6556df;--purple2:#eeeaff;--ink:#20243a;--muted:#778096;--bg:#f5f6fb;--line:#e7e9f1;--green:#15966a;--red:#d84a5b;--amber:#b47a13}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 17px;font-weight:700}
+.primary{background:var(--purple);color:white;box-shadow:0 7px 18px #6556df2b}.secondary{background:white;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.sidebar{background:#fff;border-right:1px solid var(--line);padding:25px 17px;display:flex;flex-direction:column;gap:24px}
+.brand{font-size:23px;font-weight:850;letter-spacing:-.7px;display:flex;align-items:center;gap:10px}.brandmark{background:var(--purple);color:white;width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
+.navlabel{font-size:11px;letter-spacing:1.8px;color:#9aa1b2;font-weight:800;margin:20px 8px 2px}.nav button{width:100%;background:transparent;color:#667085;text-align:left;margin:4px 0;padding:14px 12px}.nav button.active{background:var(--purple2);color:var(--purple)}
+.side-note{margin-top:auto;background:#f7f6ff;padding:14px;border-radius:14px;color:#6e7190;font-size:12px;line-height:1.6}
+main{min-width:0}.topbar{height:78px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px}.topbar span{color:var(--muted)}.profile{display:flex;align-items:center;gap:10px;font-weight:700}.avatar{width:38px;height:38px;border-radius:50%;background:var(--purple2);color:var(--purple);display:grid;place-items:center}
+.content{max-width:1180px;margin:auto;padding:35px 34px 55px}.eyebrow{font-size:12px;letter-spacing:2px;font-weight:850;color:var(--purple);margin-bottom:12px}.heading{font-size:32px;letter-spacing:-1px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 28px;line-height:1.6}
+.page{display:none}.page.active{display:block}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr);gap:22px}.card{background:white;border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:0 8px 28px #29335b08}.card h2{font-size:20px;margin:0 0 7px}.muted{color:var(--muted);line-height:1.6}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.field{margin-top:20px}.field label{display:block;font-weight:750;font-size:14px;margin-bottom:9px}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe2eb;border-radius:13px;padding:14px;background:white;color:var(--ink);outline:none}.field textarea{min-height:220px;resize:vertical;line-height:1.65}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #6556df18}.required{color:var(--red)}.count{font-size:12px;color:var(--muted);margin-top:7px}.choices{display:flex;gap:10px}.choices button{border:1px solid var(--line);background:white;color:#626b80}.choices button.selected{background:var(--purple2);border-color:#c9c1ff;color:var(--purple)}
+.steps{display:grid;gap:19px;margin-top:24px}.step{display:grid;grid-template-columns:35px 1fr;gap:12px}.stepnum{width:32px;height:32px;background:var(--purple2);color:var(--purple);border-radius:10px;display:grid;place-items:center;font-weight:850}.step b{display:block;margin:3px 0 5px}.step p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.notice{padding:13px 15px;border-radius:12px;background:#f7f6ff;color:#67618f;font-size:13px;line-height:1.55;margin-top:18px}.notice strong{color:#443b9c}.error{display:none;background:#fff0f1;color:#b72e42;padding:12px;border-radius:11px;margin-top:14px;font-size:13px}.actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.question{border:1px solid var(--line);border-radius:15px;padding:19px;margin:15px 0}.qtop{display:flex;justify-content:space-between;gap:12px;color:var(--purple);font-size:12px;font-weight:850}.question h3{font-size:17px;line-height:1.5;margin:12px 0}.option{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:11px;margin:9px 0;cursor:pointer;line-height:1.5}.option input{margin-top:4px;accent-color:var(--purple)}.option.chosen{border-color:var(--purple);background:#f8f7ff}
+.progress{height:9px;border-radius:20px;background:#eceef5;overflow:hidden;margin:17px 0}.progress>div{height:100%;background:var(--purple);width:0}
+.scoregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px}.stat small{display:block;color:var(--muted);font-weight:800;font-size:11px}.stat strong{display:block;font-size:29px;margin-top:9px}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}
+.resulthero{display:grid;grid-template-columns:190px 1fr;align-items:center;gap:24px}.ring{width:160px;height:160px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--purple) var(--score,0%),#eceef5 0);position:relative;margin:auto}.ring:before{content:"";position:absolute;inset:13px;background:white;border-radius:50%}.ring div{position:relative;text-align:center}.ring b{display:block;font-size:32px}.ring small{font-size:10px;color:var(--muted);font-weight:800}.bar{display:flex;height:15px;border-radius:20px;overflow:hidden;background:#eee;margin:12px 0}.bar span{height:100%}.reviewitem{border:1px solid var(--line);border-radius:14px;padding:17px;margin:12px 0}.tag{font-size:11px;font-weight:850;padding:6px 9px;border-radius:20px;background:#f0f1f6;color:#667085}.tag.good{background:#e9f8f1;color:var(--green)}.tag.bad{background:#fff0f1;color:var(--red)}.history{margin-top:25px}.historyrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+@media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{padding:12px 15px;gap:8px}.brand{font-size:19px}.navlabel,.side-note{display:none}.nav{display:flex;overflow:auto;gap:5px}.nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.topbar{height:58px;padding:0 18px}.content{padding:25px 17px}.layout{grid-template-columns:1fr}.resulthero{grid-template-columns:1fr;text-align:center}}
+@media(max-width:520px){.field-grid{grid-template-columns:1fr}.scoregrid{grid-template-columns:1fr}.heading{font-size:27px}.card{padding:18px}.actions button{flex:1}.resulthero{gap:12px}}
+@media print{.sidebar,.topbar,.no-print,.actions{display:none!important}.app{display:block}.content{max-width:none;padding:0}.page{display:none!important}#results.page.active{display:block!important}.card,.stat,.reviewitem{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brandmark">Q</div> QuizCraft</div>
+  <div class="navlabel">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-page="create">✦ &nbsp; Create Quiz</button>
+    <button data-page="review">☷ &nbsp; Question Review</button>
+    <button data-page="take">▣ &nbsp; Take Quiz</button>
+    <button data-page="results">▥ &nbsp; Results</button>
+  </nav>
+  <div class="side-note"><b>Offline-friendly project</b><br>This version runs directly in Chrome. Quiz data is stored in a local IndexedDB database on this device.<br><br><span id="dbStatus">Database: connecting…</span></div>
+</aside>
+<main>
+<header class="topbar"><span>Workspace / <b id="crumb">Create Quiz</b></span><div class="profile"><div class="avatar">S</div> Student Workspace</div></header>
+<div class="content">
+<section class="page active" id="create">
+  <div class="eyebrow">STEP 1 OF 4</div><h1 class="heading">Create your practice quiz</h1><p class="sub">Paste your course notes and turn clear definitions into a short practice quiz.</p>
+  <div class="layout">
+    <div class="card">
+      <h2>Quiz details</h2><p class="muted">Set up your practice quiz using the material you want to revise.</p>
+      <div class="field-grid">
+        <div class="field"><label for="subject">Subject</label><select id="subject"><option>Computer Science</option><option>Mathematics</option><option>Digital Electronics</option><option>Physics</option><option>Other</option></select></div>
+        <div class="field"><label for="topic">Topic</label><input id="topic" placeholder="e.g. Data Structures"></div>
+      </div>
+      <div class="field"><label for="notes">Course notes <span class="required">*</span></label><textarea id="notes" placeholder="Example:&#10;Stack is a linear data structure that follows the Last In First Out principle.&#10;Queue is a linear data structure that follows the First In First Out principle."></textarea><div class="count" id="charcount">0 / 20,000 characters · Required</div></div>
+      <div class="field"><label>Number of questions</label><div class="choices"><button type="button" data-count="3">3</button><button type="button" data-count="5" class="selected">5</button><button type="button" data-count="10">10</button></div></div>
+      <div class="error" id="createError"></div>
+      <div class="actions"><span class="muted" style="font-size:12px;align-self:center">Local mock generation · IndexedDB storage · No AI API</span><button class="primary" id="generate">Generate Quiz →</button></div>
+    </div>
+    <div class="card"><h2>How it works</h2><p class="muted">Three simple steps to start revising.</p><div class="steps">
+      <div class="step"><div class="stepnum">1</div><div><b>Add your course notes</b><p>Paste clear definitions or term descriptions.</p></div></div>
+      <div class="step"><div class="stepnum">2</div><div><b>Review questions</b><p>Check the questions and answer options created from your notes.</p></div></div>
+      <div class="step"><div class="stepnum">3</div><div><b>Take the quiz</b><p>Submit your answers and review your score.</p></div></div>
+    </div><div class="notice"><strong>Storage:</strong> Uses IndexedDB in Chrome with four record stores: quizzes, questions, attempts and answers. No Node.js or server required.</div></div>
+  </div>
+</section>
+
+<section class="page" id="review">
+  <div class="eyebrow">STEP 2 OF 4</div><h1 class="heading">Review generated questions</h1><p class="sub">Check the questions and options before starting your quiz.</p>
+  <div class="card"><div id="reviewList"><p class="muted">No quiz generated yet. Go to Create Quiz and add your course notes.</p></div>
+  <div class="actions"><button class="secondary" data-goto="create">← Back to Create Quiz</button><button class="primary" id="continue">Start Quiz →</button></div></div>
+</section>
+
+<section class="page" id="take">
+  <div class="eyebrow">STEP 3 OF 4</div><h1 class="heading">Take your quiz</h1><p class="sub">Choose one answer for each question. Your time is measured while this page is open.</p>
+  <div class="card"><div style="display:flex;justify-content:space-between;gap:12px"><b id="qCounter">Question 1</b><span class="tag" id="timer">00:00</span></div><div class="progress"><div id="progressFill"></div></div><div id="takeQuestion"></div>
+  <div class="actions"><button class="secondary" id="previous">← Previous</button><button class="primary" id="next">Next →</button><button class="primary" id="submit" style="display:none">Submit Quiz</button></div><div class="error" id="takeError"></div></div>
+</section>
+
+<section class="page" id="results">
+  <div class="eyebrow">STEP 4 OF 4</div><h1 class="heading">Quiz results</h1><p class="sub">See your score, answer distribution and explanations.</p>
+  <div id="resultBody"><div class="card"><p class="muted">No submitted attempt yet. Complete a quiz to see your results.</p><button class="primary" data-goto="create">Create Quiz</button></div></div>
+  <div class="history card"><h2>Previous attempts on this browser</h2><div id="historyList" class="muted">No saved attempts yet.</div></div>
+</section>
+</div>
+</main>
+</div>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+let questionCount=5, quiz=null, answers={}, current=0, startedAt=0, timerHandle=null, latestAttempt=null;
+const pageNames={create:'Create Quiz',review:'Question Review',take:'Take Quiz',results:'Results'};
+const DB_NAME='smart_quiz_generator_db';
+const DB_VERSION=1;
+const OWNER_ID='local-student';
+let dbPromise;
+function openDatabase(){
+  if(dbPromise) return dbPromise;
+  dbPromise=new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)){reject(new Error('IndexedDB is not available in this browser.'));return;}
+    const request=indexedDB.open(DB_NAME,DB_VERSION);
+    request.onupgradeneeded=()=>{
+      const db=request.result;
+      if(!db.objectStoreNames.contains('quizzes')){
+        const s=db.createObjectStore('quizzes',{keyPath:'id'});
+        s.createIndex('owner_id','owner_id',{unique:false});
+      }
+      if(!db.objectStoreNames.contains('questions')){
+        const s=db.createObjectStore('questions',{keyPath:'id'});
+        s.createIndex('quiz_id','quiz_id',{unique:false});
+      }
+      if(!db.objectStoreNames.contains('attempts')){
+        const s=db.createObjectStore('attempts',{keyPath:'id'});
+        s.createIndex('quiz_id','quiz_id',{unique:false});
+      }
+      if(!db.objectStoreNames.contains('answers')){
+        const s=db.createObjectStore('answers',{keyPath:'id'});
+        s.createIndex('attempt_id','attempt_id',{unique:false});
+        s.createIndex('question_id','question_id',{unique:false});
+      }
+    };
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error('Could not open local database.'));
+  });
+  return dbPromise;
+}
+async function dbPutMany(storeName,records){
+  const db=await openDatabase();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(storeName,'readwrite');
+    const store=tx.objectStore(storeName);
+    records.forEach(record=>store.put(record));
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error||new Error('Database write failed.'));
+    tx.onabort=()=>reject(tx.error||new Error('Database write aborted.'));
+  });
+}
+async function dbGetAll(storeName){
+  const db=await openDatabase();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(storeName,'readonly');
+    const req=tx.objectStore(storeName).getAll();
+    req.onsuccess=()=>resolve(req.result||[]);
+    req.onerror=()=>reject(req.error||new Error('Database read failed.'));
+  });
+}
+async function saveQuizRecords(q){
+  const quizRecord={id:q.id,owner_id:OWNER_ID,topic:q.topic,source_text:$('notes').value.trim(),subject:q.subject,created_at:q.createdAt};
+  const questionRecords=q.questions.map(item=>({id:item.id,quiz_id:q.id,stem:item.stem,options:item.options,correct_index:item.correctIndex,explanation:item.explanation,source:item.source}));
+  await dbPutMany('quizzes',[quizRecord]);
+  await dbPutMany('questions',questionRecords);
+}
+async function saveAttemptRecords(a){
+  const attemptRecord={id:a.id,quiz_id:a.quizId,score:a.percentage,submitted_at:a.submittedAt,duration_seconds:a.duration,correct:a.correct,incorrect:a.incorrect,unanswered:a.unanswered};
+  const answerRecords=a.questions.map(q=>({id:a.id+'_'+q.id,attempt_id:a.id,question_id:q.id,selected_index:a.answers[q.id]===undefined?null:a.answers[q.id]}));
+  await dbPutMany('attempts',[attemptRecord]);
+  await dbPutMany('answers',answerRecords);
+}
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  $('crumb').textContent=pageNames[name]||name;
+  if(name==='results') renderHistory();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));
+document.querySelectorAll('[data-count]').forEach(b=>b.addEventListener('click',()=>{questionCount=Number(b.dataset.count);document.querySelectorAll('[data-count]').forEach(x=>x.classList.toggle('selected',x===b));}));
+$('notes').addEventListener('input',()=> $('charcount').textContent=$('notes').value.length+' / 20,000 characters · Required');
+
+function parseDefinitions(text){
+  const lines=text.split(/\n|(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean);
+  const defs=[];
+  for(const line of lines){
+    const clean=line.replace(/^[•\-*]\s*/,'').replace(/[.!?]+$/,'').trim();
+    const match=clean.match(/^(.{2,75}?)\s+(?:is|are|refers to|means|stands for|is called)\s+(.+)$/i);
+    if(!match) continue;
+    const term=match[1].replace(/^(the|a|an)\s+/i,'').trim();
+    const definition=match[2].trim();
+    if(term.length>1 && definition.length>5 && !defs.some(d=>d.term.toLowerCase()===term.toLowerCase())) defs.push({term,definition,source:clean});
+  }
+  return defs;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5);}
+async function buildQuiz(){
+  const notes=$('notes').value.trim(), err=$('createError');
+  err.style.display='none';
+  if(!notes){err.textContent='Please paste your course notes. Empty notes cannot be submitted.';err.style.display='block';return;}
+  const defs=parseDefinitions(notes);
+  if(defs.length<3){err.textContent='Please add at least 3 clear definition sentences, such as “Stack is a linear data structure...”';err.style.display='block';return;}
+  const chosen=shuffle(defs).slice(0,Math.min(questionCount,defs.length));
+  quiz={id:'q_'+Date.now(),subject:$('subject').value,topic:$('topic').value.trim()||'General',createdAt:new Date().toISOString(),questions:chosen.map((d,i)=>{
+    const distractors=shuffle(defs.filter(x=>x.term!==d.term)).slice(0,3).map(x=>x.definition);
+    const opts=shuffle([d.definition,...distractors]);
+    return {id:'question_'+i,term:d.term,stem:`Which statement correctly describes ${d.term}?`,options:opts,correctIndex:opts.indexOf(d.definition),explanation:`Your notes state: ${d.source}.`,source:d.source};
+  })};
+  try{
+    await saveQuizRecords(quiz);
+    answers={}; current=0; renderReview(); showPage('review');
+  }catch(error){
+    console.error(error);
+    err.textContent='Could not save quiz data in this browser. Please use an updated Chrome browser and try again.';
+    err.style.display='block';
+  }
+}
+$('generate').addEventListener('click',buildQuiz);
+function renderReview(){
+  $('reviewList').innerHTML=`<div class="notice">Generated using definitions found in your notes · Local labelled mock · Not real AI</div>`+quiz.questions.map((q,i)=>`<div class="question"><div class="qtop"><span>QUESTION ${i+1}</span><span class="tag">Review</span></div><h3>${escapeHtml(q.stem)}</h3>${q.options.map((o,j)=>`<div class="option"><span>${String.fromCharCode(65+j)}.</span><span>${escapeHtml(o)}</span></div>`).join('')}<details style="margin-top:10px;color:var(--muted)"><summary>Show answer and explanation</summary><p><b>Correct answer:</b> ${escapeHtml(q.options[q.correctIndex])}</p><p>${escapeHtml(q.explanation)}</p></details></div>`).join('');
+}
+$('continue').addEventListener('click',()=>{if(!quiz){showPage('create');return;} current=0;answers={};startedAt=Date.now();renderTake();showPage('take');startTimer();});
+function startTimer(){clearInterval(timerHandle);timerHandle=setInterval(()=>{if(!startedAt)return;const sec=Math.floor((Date.now()-startedAt)/1000);$('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');},500);}
+function renderTake(){
+  const q=quiz.questions[current];$('qCounter').textContent=`Question ${current+1} of ${quiz.questions.length}`;$('progressFill').style.width=((current+1)/quiz.questions.length*100)+'%';
+  $('takeQuestion').innerHTML=`<div class="question"><div class="qtop"><span>${escapeHtml(quiz.subject)} · ${escapeHtml(quiz.topic)}</span><span>${current+1}/${quiz.questions.length}</span></div><h3>${escapeHtml(q.stem)}</h3>${q.options.map((o,j)=>`<label class="option ${answers[q.id]===j?'chosen':''}"><input type="radio" name="answer" value="${j}" ${answers[q.id]===j?'checked':''}><span><b>${String.fromCharCode(65+j)}.</b> ${escapeHtml(o)}</span></label>`).join('')}</div>`;
+  $('takeQuestion').querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>{answers[q.id]=Number(r.value);renderTake();}));
+  $('previous').style.display=current===0?'none':'inline-block';$('next').style.display=current===quiz.questions.length-1?'none':'inline-block';$('submit').style.display=current===quiz.questions.length-1?'inline-block':'none';
+}
+$('previous').addEventListener('click',()=>{if(current>0){current--;renderTake();}});
+$('next').addEventListener('click',()=>{if(current<quiz.questions.length-1){current++;renderTake();}});
+$('submit').addEventListener('click',()=>submitQuiz());
+async function submitQuiz(){
+  clearInterval(timerHandle);timerHandle=null;
+  const duration=Math.max(1,Math.round((Date.now()-startedAt)/1000));
+  let correct=0,incorrect=0,unanswered=0;
+  quiz.questions.forEach(q=>{if(answers[q.id]===undefined)unanswered++;else if(answers[q.id]===q.correctIndex)correct++;else incorrect++;});
+  latestAttempt={id:'a_'+Date.now(),quizId:quiz.id,subject:quiz.subject,topic:quiz.topic,submittedAt:new Date().toISOString(),duration,answers:{...answers},correct,incorrect,unanswered,total:quiz.questions.length,percentage:Math.round(correct/quiz.questions.length*100),questions:quiz.questions};
+  try{
+    await saveAttemptRecords(latestAttempt);
+    renderResults();showPage('results');
+  }catch(error){
+    console.error(error);
+    $('takeError').textContent='Your result could not be saved to the browser database. Please try again.';
+    $('takeError').style.display='block';
+  }
+}
+async function loadHistory(){
+  try{
+    const [attempts,quizzes]=await Promise.all([dbGetAll('attempts'),dbGetAll('quizzes')]);
+    const quizMap=new Map(quizzes.map(q=>[q.id,q]));
+    return attempts.sort((a,b)=>new Date(b.submitted_at)-new Date(a.submitted_at)).map(a=>({
+      ...a,topic:(quizMap.get(a.quiz_id)||{}).topic||'Quiz',
+      submittedAt:a.submitted_at,duration:a.duration_seconds,percentage:a.score
+    }));
+  }catch(e){console.error(e);return [];}
+}
+function fmtTime(sec){return `${Math.floor(sec/60)} min ${sec%60} sec`;}
+function renderResults(){
+  if(!latestAttempt){$('resultBody').innerHTML='<div class="card"><p class="muted">No submitted attempt yet.</p></div>';return;}
+  const a=latestAttempt;
+  $('resultBody').innerHTML=`
+  <div class="card"><div class="resulthero"><div class="ring" style="--score:${a.percentage}%"><div><b>${a.percentage}%</b><small>YOUR SCORE</small></div></div><div><div class="eyebrow">QUIZ COMPLETED</div><h2 style="font-size:25px;margin:0 0 8px">${a.percentage>=70?'Great work!':a.percentage>=40?'Keep practising!':'Keep learning and try again!'}</h2><p class="muted">You answered ${a.total-a.unanswered} of ${a.total} question(s). Time taken: <b>${fmtTime(a.duration)}</b>.</p><p class="muted">${escapeHtml(a.subject)} · ${escapeHtml(a.topic)}</p></div></div></div>
+  <div class="scoregrid"><div class="stat"><small>CORRECT</small><strong class="green">${a.correct}</strong></div><div class="stat"><small>INCORRECT</small><strong class="red">${a.incorrect}</strong></div><div class="stat"><small>UNANSWERED</small><strong class="amber">${a.unanswered}</strong></div></div>
+  <div class="card"><h2>Answer distribution</h2><div class="bar"><span style="width:${a.correct/a.total*100}%;background:var(--green)"></span><span style="width:${a.incorrect/a.total*100}%;background:var(--red)"></span><span style="width:${a.unanswered/a.total*100}%;background:#d69b32"></span></div><p class="muted" style="font-size:12px">Green: correct · Red: incorrect · Amber: unanswered</p></div>
+  <div class="card" style="margin-top:17px"><h2>Answer review and explanations</h2>${a.questions.map((q,i)=>{const picked=a.answers[q.id],status=picked===undefined?'Unanswered':picked===q.correctIndex?'Correct':'Incorrect';return `<div class="reviewitem"><div class="qtop"><span>QUESTION ${i+1}</span><span class="tag ${status==='Correct'?'good':status==='Incorrect'?'bad':''}">${status}</span></div><h3>${escapeHtml(q.stem)}</h3><p class="muted"><b>Your answer:</b> ${picked===undefined?'Not answered':escapeHtml(q.options[picked])}</p><p class="muted"><b>Correct answer:</b> ${escapeHtml(q.options[q.correctIndex])}</p><p class="muted"><b>Explanation:</b> ${escapeHtml(q.explanation)}</p></div>`;}).join('')}</div>
+  <div class="actions no-print"><button class="secondary" id="printReport">Print / Save as PDF</button><button class="secondary" id="downloadReport">Download Visual Report</button><button class="primary" id="newQuiz">Create Another Quiz</button></div>`;
+  $('printReport').addEventListener('click',()=>window.print());
+  $('downloadReport').addEventListener('click',downloadVisualReport);
+  $('newQuiz').addEventListener('click',()=>{quiz=null;latestAttempt=null;$('notes').value='';$('topic').value='';$('charcount').textContent='0 / 20,000 characters · Required';showPage('create');});
+}
+function downloadVisualReport(){
+  const report=$('resultBody').innerHTML;
+  const css=document.querySelector('style').textContent;
+  const doc=`<!doctype html><html><head><meta charset="utf-8"><title>Quiz Performance Report</title><style>${css}body{padding:25px;background:#f5f6fb}.actions{display:none!important}.resulthero{max-width:850px;margin:auto}</style></head><body><main style="max-width:1000px;margin:auto"><h1 style="margin:0 0 20px">Quiz Performance Report</h1>${report}</main></body></html>`;
+  const blob=new Blob([doc],{type:'text/html'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='quiz-performance-report.html';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+async function renderHistory(){
+  const history=await loadHistory();
+  $('historyList').innerHTML=history.length?history.slice(0,8).map(a=>`<div class="historyrow"><span><b>${escapeHtml(a.topic)}</b><br><span class="muted">${new Date(a.submittedAt).toLocaleString()} · ${fmtTime(a.duration)}</span></span><b>${a.percentage}%</b></div>`).join(''):'No saved attempts yet.';
+}
+openDatabase().then(()=>{$('dbStatus').textContent='Database: connected (IndexedDB)';}).catch(error=>{$('dbStatus').textContent='Database: unavailable';console.error(error);});
+})();
+</script>
+</body>
+</html>
